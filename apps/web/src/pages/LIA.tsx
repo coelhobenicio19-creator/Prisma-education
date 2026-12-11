@@ -69,8 +69,9 @@ export function LIAPage() {
           if (current === generation.current)
             setError("Não foi possível carregar as conversas anteriores.");
         });
+    const ref = generation;
     return () => {
-      generation.current++;
+      ref.current++;
     };
   }, [pid]);
   useEffect(() => {

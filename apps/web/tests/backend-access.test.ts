@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../api/_lib/db',()=>({getUserFromRequest:vi.fn(),db:{getProfile:vi.fn(),getDeck:vi.fn(),listFlashcards:vi.fn(),gGet:vi.fn(),getConversationMessages:vi.fn(),createSession:vi.fn(),gQuery:vi.fn(),gInsert:vi.fn(),gUpdate:vi.fn()}}));
 import { db, getUserFromRequest } from '../api/_lib/db';
-import deck from '../api/profiles/[id]/flashcards/[fid]/index';
-import review from '../api/profiles/[id]/flashcards/review';
-import conversation from '../api/profiles/[id]/lia/conversations/[cid]/index';
-import sessions from '../api/profiles/[id]/sessions/index';
+import deck from '../api/_routes/profiles/[id]/flashcards/[fid]/index';
+import review from '../api/_routes/profiles/[id]/flashcards/review';
+import conversation from '../api/_routes/profiles/[id]/lia/conversations/[cid]/index';
+import sessions from '../api/_routes/profiles/[id]/sessions/index';
 
 const res=()=>({statusCode:200,body:undefined as any,status(code:number){this.statusCode=code;return this;},json(value:unknown){this.body=value;return this;}} as any);
 const req=(path:string,method='GET',body?:unknown)=>({url:path,method,body,headers:{},query:{id:'profile-a',fid:'deck-a',cid:'conversation-b'}} as any);

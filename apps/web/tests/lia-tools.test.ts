@@ -1,6 +1,8 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 
-process.env.USE_MOCK_DB = '1';
+vi.hoisted(() => {
+  process.env.USE_MOCK_DB = '1';
+});
 
 import { db } from '../api/_lib/db';
 import { executeToolCall } from '../api/_lib/lia/tools';
@@ -59,6 +61,48 @@ describe('LIA tools (mock db)', () => {
     const res = await executeToolCall({ id: 'c5', type: 'function', function: { name: 'delete_everything', arguments: '{}' } }, profileId, USER);
     expect(res.content).toContain('desconhecida');
   });
+
+  it('LIA cria, lista, atualiza e exige confirmação para excluir compromisso e tarefa do Planner', async () => {
+    const cCreate = await executeToolCall({
+      id: 'p1', type: 'function',
+      function: { name: 'create_commitment', arguments: JSON.stringify({ title: 'Prova de Matemática', type: 'exam', start_at: '2026-12-18T14:00:00Z', end_at: '2026-12-18T16:00:00Z' }) },
+    }, profileId, USER);
+    expect(cCreate.content).toContain('Compromisso agendado');
+    const cList = await executeToolCall({ id: 'p2', type: 'function', function: { name: 'list_commitments', arguments: '{}' } }, profileId, USER);
+    const commitments = JSON.parse(cList.content);
+    const exam = commitments.find((c: any) => c.title === 'Prova de Matemática');
+    expect(exam).toBeTruthy();
+
+    const cUpdate = await executeToolCall({
+      id: 'p3', type: 'function',
+      function: { name: 'update_commitment', arguments: JSON.stringify({ commitment_id: exam.id, start_at: '2026-12-19T14:00:00Z', end_at: '2026-12-19T16:00:00Z' }) },
+    }, profileId, USER);
+    expect(cUpdate.content).toContain('Compromisso atualizado');
+
+    const cDelNoConfirm = await executeToolCall({
+      id: 'p4', type: 'function',
+      function: { name: 'delete_commitment', arguments: JSON.stringify({ commitment_id: exam.id, confirm: false }) },
+    }, profileId, USER);
+    expect(cDelNoConfirm.content).toContain('Confirmação necessária');
+
+    const cDelConfirm = await executeToolCall({
+      id: 'p5', type: 'function',
+      function: { name: 'delete_commitment', arguments: JSON.stringify({ commitment_id: exam.id, confirm: true }) },
+    }, profileId, USER);
+    expect(cDelConfirm.content).toContain('excluído');
+
+    const tCreate = await executeToolCall({
+      id: 't1', type: 'function',
+      function: { name: 'create_planner_task', arguments: JSON.stringify({ title: 'Resolver lista de cálculo', priority: 'high', subject: 'Matemática' }) },
+    }, profileId, USER);
+    expect(tCreate.content).toContain('Tarefa criada no Planner');
+
+    const sNote = await executeToolCall({
+      id: 's1', type: 'function',
+      function: { name: 'create_studio_note', arguments: JSON.stringify({ title: 'Resumo Funções', content: 'Conceitos principais...' }) },
+    }, profileId, USER);
+    expect(sNote.content).toContain('Documento criado no Studio');
+  });
 });
 
 describe('LIA memory — só grava com fonte', () => {
@@ -93,7 +137,7 @@ describe('isolamento — handlers sem auth retornam 401', () => {
 
   it('token mock válido retorna usuário', async () => {
     const { getUserFromRequest } = await import('../api/_lib/db');
-    const req = new Request('http://localhost/api/profiles', { headers: { authorization: `Bearer mock:${USER}:dono@local` } });
+    const req = new Request('http://localhost/api/profiles', { headers: { authorization: `Bearer mock:${USER}:coelhobenicio19@gmail.com` } });
     const u = await getUserFromRequest(req);
     expect(u).not.toBeNull();
     expect(u!.id).toBe(USER);

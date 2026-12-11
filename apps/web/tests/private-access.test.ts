@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import login from '../api/auth/login';
+import login from '../api/_routes/auth/login';
 import { getUserFromRequest } from '../api/_lib/db';
 
 afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();});
