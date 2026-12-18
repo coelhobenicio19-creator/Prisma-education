@@ -142,7 +142,7 @@ export interface DbDashboardData {
   mastery_overview: Array<{ subject: string; topic: string; questions_total: number; accuracy: number; last_practiced: string }>;
 }
 
-const SUPABASE_URL = process.env.SUPABASE_URL ?? '';
+const SUPABASE_URL = (process.env.SUPABASE_URL ?? '').replace(/\/+$/, '');
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 const USE_MOCK = isLocalMock();
 
@@ -672,9 +672,10 @@ export async function getUserFromRequest(req: Request): Promise<{ id: string; em
     }
     return null;
   }
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || token.startsWith('mock:')) return null;
+  const apiKey = SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '';
+  if (!SUPABASE_URL || !apiKey || token.startsWith('mock:')) return null;
   const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${token}` },
+    headers: { apikey: apiKey, Authorization: `Bearer ${token}` },
   });
   if (!res.ok) return null;
   const u = await res.json();

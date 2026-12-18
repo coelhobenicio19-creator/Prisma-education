@@ -32,17 +32,17 @@ const users = [
 async function seedUsers() {
   console.log('🌱 Seeding authorized users...\n');
 
+  const { data: existingUsers, error: listError } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (listError) {
+    console.error('❌ Error listing users:', listError.message);
+    process.exit(1);
+  }
+
   for (const user of users) {
     try {
-      // Check if user already exists
-      const { data: existingUsers, error: listError } = await supabase.auth.admin.listUsers();
-      
-      if (listError) {
-        console.error(`❌ Error listing users:`, listError.message);
-        continue;
-      }
-
-      const exists = existingUsers.users.some(u => u.email === user.email);
+      const exists = existingUsers.users.some(
+        (u) => u.email?.trim().toLowerCase() === user.email.toLowerCase()
+      );
 
       if (exists) {
         console.log(`⏭️  ${user.email} already exists, skipping...`);

@@ -12,7 +12,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!email || typeof password !== 'string' || !password) return error(res, 400, 'E-mail e senha são obrigatórios', 'VALIDATION');
   if (!isAllowedAccount(email)) return error(res, 401, 'Credenciais inválidas', 'INVALID_CREDENTIALS');
 
-  const SUPABASE_URL = process.env.SUPABASE_URL ?? '';
+  const SUPABASE_URL = (process.env.SUPABASE_URL ?? '').replace(/\/+$/, '');
   const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY ?? '';
   const USE_MOCK = isLocalMock();
 
@@ -30,12 +30,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
-  if (!r.ok) return error(res, 401, 'Credenciais inválidas', 'INVALID_CREDENTIALS');
+  if (!r.ok) {
+    let errData: any = null;
+    try { errData = await r.json(); } catch { /* ignore */ }
+    if (r.status >= 500 || r.status === 404) {
+      return error(res, 502, 'Falha ao conectar ao Supabase Auth. Verifique SUPABASE_URL e SUPABASE_ANON_KEY.', 'AUTH_UPSTREAM_ERROR');
+    }
+    if (errData?.error_code === 'email_not_confirmed') {
+      return error(res, 401, 'E-mail ainda não confirmado no Supabase Auth.', 'EMAIL_NOT_CONFIRMED');
+    }
+    return error(res, 401, 'Credenciais inválidas', 'INVALID_CREDENTIALS');
+  }
   const tokens = await r.json();
   if (!tokens.access_token || !tokens.refresh_token || !isAllowedAccount(tokens.user?.email)) return error(res, 401, 'Credenciais inválidas', 'INVALID_CREDENTIALS');
+  const isHttps = process.env.NODE_ENV === 'production' || req.headers?.['x-forwarded-proto'] === 'https';
+  const secure = isHttps ? '; Secure' : '';
   res.setHeader('Set-Cookie', [
-    `sb-access-token=${tokens.access_token}; HttpOnly; Path=/; SameSite=Lax; Secure`,
-    `sb-refresh-token=${tokens.refresh_token}; HttpOnly; Path=/; SameSite=Lax; Secure`,
+    `sb-access-token=${tokens.access_token}; HttpOnly; Path=/; SameSite=Lax${secure}`,
+    `sb-refresh-token=${tokens.refresh_token}; HttpOnly; Path=/; SameSite=Lax${secure}`,
   ]);
   return json(res, 200, { id: tokens.user.id, email: tokens.user.email });
 }

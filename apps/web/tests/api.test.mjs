@@ -11,7 +11,7 @@ execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconf
 writeFileSync(`${outDir}/package.json`, '{"type":"commonjs"}');
 
 const require = createRequire(import.meta.url);
-const router = require(`../${outDir}/[...route].js`).default;
+const router = require(`../${outDir}/index.js`).default;
 
 function mockRes() {
   return {
@@ -48,6 +48,11 @@ const TEST_EMAIL = 'coelhobenicio19@gmail.com';
 const loginRes = mockRes();
 await router(mockReq({ url: '/api/auth/login', method: 'POST', body: { email: TEST_EMAIL, password: 'x' } }), loginRes);
 check('login retorna 200 + usuário', loginRes.statusCode === 200 && loginRes.body?.email === TEST_EMAIL);
+
+// 1b. roteamento via ?__route= (rewrite do Vercel)
+const rewriteRes = mockRes();
+await router(mockReq({ url: '/api?__route=auth/login', query: { __route: 'auth/login' }, method: 'POST', body: { email: TEST_EMAIL, password: 'x' } }), rewriteRes);
+check('rewrite ?__route=auth/login retorna 200', rewriteRes.statusCode === 200 && rewriteRes.body?.email === TEST_EMAIL);
 const rawCookie = loginRes.headers['Set-Cookie'];
 const cookie = Array.isArray(rawCookie) ? rawCookie[0] : rawCookie;
 const token = String(cookie).match(/sb-access-token=([^;]+)/)?.[1];

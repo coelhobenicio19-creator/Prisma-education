@@ -247,7 +247,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (res.status === 401) {
     // sessão expirada/inválida — redireciona para login
-    if (!path.startsWith('/auth/') && window.location.pathname !== '/login') window.location.href = '/login';
+    if (!path.startsWith('/auth/') && window.location.pathname !== '/') window.location.href = '/';
     throw new ApiError('Sessão expirada', 'UNAUTHORIZED', 401);
   }
   if (!res.ok) {

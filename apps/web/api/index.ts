@@ -1,4 +1,4 @@
-// Roteador ?nico da API PRISMA (Vercel Hobby limit: 12 Serverless Functions; este arquivo consolida todas as rotas em 1 fun??o).
+// Roteador único da API PRISMA (Vercel Hobby limit: 12 Serverless Functions; este arquivo consolida todas as rotas em 1 função).
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { error } from './_lib/http';
 import h_50 from './_routes/profiles/[id]/school/subjects/[sid]/grades';
@@ -127,9 +127,17 @@ const ROUTES: RouteEntry[] = [
 
 export const config = { api: { bodyParser: true }, maxDuration: 60 };
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+function extractPath(req: VercelRequest): string {
+  const qRoute = Array.isArray(req.query?.__route) ? req.query.__route[0] : req.query?.__route;
+  if (typeof qRoute === 'string' && qRoute.length > 0) {
+    return qRoute.replace(/^\/+|\/+$/g, '');
+  }
   const rawUrl = req.url ?? '/api';
-  const pathOnly = rawUrl.split('?')[0].replace(/^\/api\/?/, '').replace(/\/+$/, '');
+  return rawUrl.split('?')[0].replace(/^\/api\/?/, '').replace(/\/+$/, '');
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const pathOnly = extractPath(req);
   const parts = pathOnly ? pathOnly.split('/').map(decodeURIComponent) : [];
 
   for (const route of ROUTES) {
@@ -147,9 +155,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (match) {
       req.query = { ...(req.query ?? {}), ...params };
+      // Garante que requireUser() e handlers vejam a URL /api/<pathOnly> original
+      req.url = `/api/${pathOnly}`;
       return route.handler(req, res);
     }
   }
 
-  return error(res, 404, `Rota n?o encontrada: /api/${pathOnly}`, 'NOT_FOUND');
+  return error(res, 404, `Rota não encontrada: /api/${pathOnly}`, 'NOT_FOUND');
 }
