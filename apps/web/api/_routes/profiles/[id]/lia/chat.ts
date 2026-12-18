@@ -2,13 +2,13 @@
 // Loop de agente completo: RAG + memória + tool calling + streaming SSE.
 // A chave NVIDIA fica só aqui (env do servidor). Nunca exposta ao cliente.
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { error, readBody, requireUser, methodNotAllowed } from '../../../../_lib/http';
-import { db } from '../../../../_lib/db';
-import { LIA_SYSTEM_PROMPT, LIA_TOOL_DEFINITIONS } from '../../../../_lib/lia/system';
-import { executeToolCall, ToolCall } from '../../../../_lib/lia/tools';
-import { ragSearch, formatCitations } from '../../../../_lib/lia/rag';
-import { memory } from '../../../../_lib/lia/memory';
-import { verifyResponse } from '../../../../_lib/lia/verify';
+import { error, readBody, requireUser, methodNotAllowed } from '../../../../_lib/http.js';
+import { db } from '../../../../_lib/db.js';
+import { LIA_SYSTEM_PROMPT, LIA_TOOL_DEFINITIONS } from '../../../../_lib/lia/system.js';
+import { executeToolCall, ToolCall } from '../../../../_lib/lia/tools.js';
+import { ragSearch, formatCitations } from '../../../../_lib/lia/rag.js';
+import { memory } from '../../../../_lib/lia/memory.js';
+import { verifyResponse } from '../../../../_lib/lia/verify.js';
 
 export const config = { api: { bodyParser: true }, maxDuration: 60 };
 

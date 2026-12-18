@@ -1,8 +1,8 @@
 // /api/profiles/index — GET lista, POST cria (merge com [id].ts do Vercel: sem id = colección).
 // Vercel roteia /api/profiles para cá quando não há [id].
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { json, error, readBody, requireUser, methodNotAllowed } from '../../_lib/http';
-import { db } from '../../_lib/db';
+import { json, error, readBody, requireUser, methodNotAllowed } from '../../_lib/http.js';
+import { db } from '../../_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const user = await requireUser(req, res);

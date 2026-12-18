@@ -3,7 +3,7 @@
 // Cada ferramenta chama a camada db com o profile_id do usuário.
 // ============================================================
 
-import { db } from '../db';
+import { db } from '../db.js';
 
 export interface ToolCall {
   id: string;

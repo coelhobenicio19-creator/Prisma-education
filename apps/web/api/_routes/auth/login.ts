@@ -1,8 +1,8 @@
 // POST /api/auth/login — autentica no Supabase Auth (e-mail+senha) e devolve sessão.
 // Em modo mock (USE_MOCK_DB=1), aceita qualquer e-mail/senha e cria sessão mock.
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { json, error, readBody } from '../../_lib/http';
-import { isAllowedAccount, isLocalMock, normalizeAccountEmail } from '../../_lib/private-access';
+import { json, error, readBody } from '../../_lib/http.js';
+import { isAllowedAccount, isLocalMock, normalizeAccountEmail } from '../../_lib/private-access.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return error(res, 405, 'Método não permitido', 'METHOD_NOT_ALLOWED');

@@ -1,9 +1,9 @@
 // /api/profiles/[id]/knowledge/build-atlas — POST gera nós iniciais do Atlas a partir do perfil
 // (conhecimento DECLARADO — mastery começa 0; nunca tratado como dominado)
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { json, error, requireUser, methodNotAllowed } from '../../../../_lib/http';
-import { db } from '../../../../_lib/db';
-import { buildInitialAtlas } from '../../../../_lib/knowledge';
+import { json, error, requireUser, methodNotAllowed } from '../../../../_lib/http.js';
+import { db } from '../../../../_lib/db.js';
+import { buildInitialAtlas } from '../../../../_lib/knowledge.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const user = await requireUser(req, res);

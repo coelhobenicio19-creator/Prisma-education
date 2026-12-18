@@ -1,8 +1,8 @@
 // Handler CRUD genérico para as tabelas da migration 004.
 // Toda rota valida: usuário autenticado + profile pertence ao usuário.
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { json, error, readBody, requireUser, methodNotAllowed } from './http';
-import { db } from './db';
+import { json, error, readBody, requireUser, methodNotAllowed } from './http.js';
+import { db } from './db.js';
 
 export function crudHandler(table: string, opts: { idParam?: string } = {}) {
   return async function handler(req: VercelRequest, res: VercelResponse) {

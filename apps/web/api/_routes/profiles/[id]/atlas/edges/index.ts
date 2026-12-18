@@ -1,8 +1,8 @@
 // /api/profiles/[id]/atlas/edges — GET lista; POST cria aresta com validação anti-ciclo
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { json, error, readBody, requireUser, methodNotAllowed } from '../../../../../_lib/http';
-import { db } from '../../../../../_lib/db';
-import { hasCycle } from '../../../../../_lib/academic';
+import { json, error, readBody, requireUser, methodNotAllowed } from '../../../../../_lib/http.js';
+import { db } from '../../../../../_lib/db.js';
+import { hasCycle } from '../../../../../_lib/academic.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const user = await requireUser(req, res);

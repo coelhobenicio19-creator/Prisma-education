@@ -1,4 +1,4 @@
-import { isAllowedAccount, isLocalMock, normalizeAccountEmail } from './private-access';
+import { isAllowedAccount, isLocalMock, normalizeAccountEmail } from './private-access.js';
 // ============================================================
 // PRISMA Web — camada de dados server-side
 // - Produção: Supabase (Postgres + Auth + Storage) via REST, sem SDK pesado.

@@ -1,7 +1,7 @@
 // /api/profiles/[id]/school/grades — GET todas as notas do perfil
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { json, requireUser } from '../../../../../_lib/http';
-import { db } from '../../../../../_lib/db';
+import { json, requireUser } from '../../../../../_lib/http.js';
+import { db } from '../../../../../_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const user = await requireUser(req, res);

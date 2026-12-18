@@ -1,7 +1,7 @@
 // /api/profiles/[id]/dashboard — GET dados agregados do dashboard.
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { json, error, requireUser, methodNotAllowed } from '../../../_lib/http';
-import { db } from '../../../_lib/db';
+import { json, error, requireUser, methodNotAllowed } from '../../../_lib/http.js';
+import { db } from '../../../_lib/db.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const user = await requireUser(req, res);

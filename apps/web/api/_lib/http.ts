@@ -29,7 +29,7 @@ export async function readBody(req: VercelRequest): Promise<any> {
 
 /** Exige usuário autenticado; responde 401 e retorna null se inválido. */
 export async function requireUser(req: VercelRequest, res: VercelResponse) {
-  const { getUserFromRequest, db } = await import('./db');
+  const { getUserFromRequest, db } = await import('./db.js');
   const fakeReq = new Request(`http://localhost${req.url}`, {
     headers: { authorization: req.headers.authorization ?? '', cookie: req.headers.cookie ?? '' },
   });

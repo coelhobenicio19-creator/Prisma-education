@@ -3,8 +3,8 @@
 // Usa NVIDIA API para embeddings (mesma chave do chat).
 // ============================================================
 
-import { db } from '../db';
-import { rerank } from './rerank';
+import { db } from '../db.js';
+import { rerank } from './rerank.js';
 
 const NVIDIA_API_KEY = process.env.NVIDIA_API_KEY ?? '';
 const NVIDIA_BASE = process.env.NVIDIA_BASE_URL ?? 'https://integrate.api.nvidia.com/v1';

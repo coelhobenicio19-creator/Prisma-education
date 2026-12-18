@@ -1,3 +1,3 @@
 // /api/profiles/[id]/studio/documents — CRUD de documentos do Studio
-import { crudHandler } from '../../../../../_lib/crud';
+import { crudHandler } from '../../../../../_lib/crud.js';
 export default crudHandler('studio_document');

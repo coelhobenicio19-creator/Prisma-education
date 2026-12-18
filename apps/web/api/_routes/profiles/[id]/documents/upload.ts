@@ -2,8 +2,8 @@
 // para o Supabase Storage (bucket privado) e registra o documento no banco.
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createHash } from 'crypto';
-import { json, error, requireUser, methodNotAllowed } from '../../../../_lib/http';
-import { db } from '../../../../_lib/db';
+import { json, error, requireUser, methodNotAllowed } from '../../../../_lib/http.js';
+import { db } from '../../../../_lib/db.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? '';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
